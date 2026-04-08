@@ -1,0 +1,48 @@
+server:
+  port: 19001
+
+spring:
+  application:
+    name: mcp-gateway-server
+  ai:
+    mcp:
+      server:
+        name: mcp-nacos-gateway-example
+        version: 1.0.0
+        enabled: true
+        protocol: sse
+        type: async
+        instructions: "Nacos MCP Gateway - 聚合多个 MCP Server 的工具网关"
+        sse-message-endpoint: /mcp/messages
+        capabilities:
+          tool: true
+          resource: false
+          prompt: false
+          completion: false
+    dashscope:
+      api-key: ${AI_DASHSCOPE_API_KEY}
+      chat:
+        options:
+          model: glm-5
+    alibaba:
+      # MCP Gateway 配置
+      mcp:
+        gateway:
+          enabled: true
+          registry: nacos
+          # 配置要发现和聚合的 MCP Server 服务名称
+          nacos:
+            namespace: public
+            serviceNames:
+              - webflux-mcp-server         # SSE 协议的 MCP Server
+#              - nacos-mcp-server-streamable  # Streamable 协议的 MCP Server
+        # Nacos 注册中心配置
+        nacos:
+          server-addr: localhost:8848
+          namespace: public
+          username: nacos
+          password: KieDFTG2k0
+
+logging:
+  level:
+    com.alibaba.cloud.ai.mcp: DEBUG

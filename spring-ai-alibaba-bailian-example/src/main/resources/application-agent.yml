@@ -1,0 +1,7 @@
+spring:
+  ai:
+    dashscope:
+      agent:
+        app-id: 20bed0d19397410287ea78a6e8dbe6c0
+        options:
+          enable-thinking: true
