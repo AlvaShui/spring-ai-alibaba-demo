@@ -43,37 +43,9 @@
 			<artifactId>spring-boot-starter-web</artifactId>
 		</dependency>
 
-		<!-- Fixes : 'co.elastic.clients.elasticsearch._types.KnnSearch$Builder co.elastic.clients.elasticsearch._types.KnnSearch$Builder.k(java.lang.Long)'-->
-		<!-- Spring AI Issue:
-			1. https://github.com/spring-projects/spring-ai/issues/2220
-			2. https://github.com/spring-projects/spring-ai/issues/2270
-		-->
 		<dependency>
 			<groupId>org.springframework.ai</groupId>
-			<artifactId>spring-ai-starter-vector-store-elasticsearch</artifactId>
-			<!--<exclusions>-->
-			<!--	<exclusion>-->
-			<!--		<groupId>co.elastic.clients</groupId>-->
-			<!--		<artifactId>elasticsearch-java</artifactId>-->
-			<!--	</exclusion>-->
-			<!--</exclusions>-->
-		</dependency>
-
-		<dependency>
-			<groupId>co.elastic.clients</groupId>
-			<artifactId>elasticsearch-java</artifactId>
-			<version>8.18.1</version>
-			<exclusions>
-				<exclusion>
-					<artifactId>elasticsearch-rest-client</artifactId>
-					<groupId>org.elasticsearch.client</groupId>
-				</exclusion>
-			</exclusions>
-		</dependency>
-		<dependency>
-			<artifactId>elasticsearch-rest-client</artifactId>
-			<groupId>org.elasticsearch.client</groupId>
-			<version>8.18.1</version>
+			<artifactId>spring-ai-starter-vector-store-pgvector</artifactId>
 		</dependency>
 
 		<dependency>
@@ -85,6 +57,7 @@
 			<groupId>org.springframework.ai</groupId>
 			<artifactId>spring-ai-markdown-document-reader</artifactId>
 		</dependency>
+
 	</dependencies>
 
 	<repositories>

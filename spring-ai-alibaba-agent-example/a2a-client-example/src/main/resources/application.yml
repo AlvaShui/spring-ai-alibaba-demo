@@ -16,7 +16,7 @@ spring:
             enabled: false
           server-addr:  ${NACOS_ADDRESS:localhost:8848}
           username: ${NACOS_USERNAME:nacos}
-          password: ${NACOS_PASSWORD}
+          password: ${NACOS_PASSWORD:KieDFTG2k0}
 
 logging:
   level:

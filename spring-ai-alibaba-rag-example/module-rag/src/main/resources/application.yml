@@ -21,18 +21,25 @@ spring:
 
   datasource:
     url: jdbc:postgresql://localhost:5432/vector_store
-    username: root
-    password: password
+    username: postgres
+    password: postgres
 
   ai:
     dashscope:
       api-key: ${AI_DASHSCOPE_API_KEY}
+      embedding:
+        batch-size: 10
+      chat:
+        options:
+          model: glm-5
 
     vectorstore:
-      elasticsearch:
+#      elasticsearch:
+#        index-name: spring-ai-alibaba-index
+#        similarity: cosine
+#        dimensions: 1536
+      pgvector:
         index-name: spring-ai-alibaba-index
-        similarity: cosine
-        dimensions: 1536
+        dimensions: 1024
 
-  elasticsearch:
-    uris: http://127.0.0.1:9200
+
