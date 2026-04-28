@@ -3,4 +3,4 @@ GET http://localhost:8080/ai/rag/importDocument
 
 ###
 # LocalRagController类的generate方法
-GET http://localhost:8080/ai/rag?message=how to get start with spring ai alibaba?
+GET http://localhost:8080/ai/rag?message=使用spring ai alibaba需要哪些依赖?

@@ -2,15 +2,13 @@ spring:
   # spring elasticsearch配置
   elasticsearch:
     uris: http://localhost:9200
-    username: test
-    password: test
   ai:
     # dashscope配置
     dashscope:
-      api-key: ${DASHSCOPE_API_KEY}
+      api-key: ${AI_DASHSCOPE_API_KEY}
       chat:
         options:
-          model: qwen-plus-2025-04-28
+          model: glm-5
       embedding:
         options:
           model: text-embedding-v1
@@ -46,7 +44,7 @@ spring:
           # 支持bm25, knn , hybrid，默认值hybrid
           retriever-type: hybrid
           # 返回topK个文档，默认值50
-          top-k: 50
+          top-k: 10
           # hybrid模式下knn权重，默认值1
           knn-bias: 1
           # hybrid模式下bm25权重，默认值1

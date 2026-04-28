@@ -2,15 +2,13 @@ spring:
   # spring elasticsearch配置
   elasticsearch:
     uris: http://localhost:9200
-    username: test
-    password: test
   ai:
     # dashscope配置
     dashscope:
-      api-key: ${DASHSCOPE_API_KEY}
+      api-key: ${AI_DASHSCOPE_API_KEY}
       chat:
         options:
-          model: qwen-plus-2025-04-28
+          model: glm-5
       embedding:
         options:
           model: text-embedding-v1
