@@ -333,7 +333,8 @@ public class TranscriptionController {
         for (DashScopeAsrTranscriptionApiSpec.DashScopeAudioAsrTranscriptionResponse.TranscriptionResult result : asrResponse.getTranscriptionResults()) {
             sb.append("File URL: ").append(result.fileUrl()).append("\n");
             for (DashScopeAudioTranscription transcript : result.transcripts()) {
-                logger.info("  - Channel: {}, Text: {}", transcript.getMetadata().channelId(), transcript.getText());
+                String channelId = transcript.getMetadata() != null ? String.valueOf(transcript.getMetadata().channelId()) : "N/A";
+                logger.info("  - Channel: {}, Text: {}", channelId, transcript.getText());
             }
         }
 
@@ -366,7 +367,8 @@ public class TranscriptionController {
         for (DashScopeAsrTranscriptionApiSpec.DashScopeAudioAsrTranscriptionResponse.TranscriptionResult result : asrResponse.getTranscriptionResults()) {
             sb.append("File URL: ").append(result.fileUrl()).append("\n");
             for (DashScopeAudioTranscription transcript : result.transcripts()) {
-                logger.info("  - Channel: {}, Text: {}", transcript.getMetadata().channelId(), transcript.getText());
+                String channelId = transcript.getMetadata() != null ? String.valueOf(transcript.getMetadata().channelId()) : "N/A";
+                logger.info("  - Channel: {}, Text: {}", channelId, transcript.getText());
             }
         }
 

@@ -1,5 +1,7 @@
 # HelloworldController类的simpleChat方法
-GET http://localhost:18080/helloworld/simple/chat?query=再加1呢
+GET http://localhost:18080/helloworld/simple/chat?query=八格牙路
+###
+GET http://localhost:18080/helloworld/simple/chat/template?query=八格牙路
 
 ###
 # HelloworldController类的streamChat方法

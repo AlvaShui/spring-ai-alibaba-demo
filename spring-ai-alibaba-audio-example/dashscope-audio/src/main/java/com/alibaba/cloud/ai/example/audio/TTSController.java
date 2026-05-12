@@ -211,9 +211,9 @@ public class TTSController {
             // 保存base64音频文件
             if (!base64Chunks.isEmpty()) {
                 String combinedBase64 = String.join("", base64Chunks);
-                String outputPath = SAVE_PATH + "/tts/stream-binary-test.wav";
+                String outputPath = SAVE_PATH + "/tts/stream-binary-test.mp3";
                 try {
-                    AudioUtils.saveAudioFromBase64(combinedBase64, outputPath);
+                    AudioUtils.saveAudioFromMp3Chunks(base64Chunks, outputPath);
                     logger.info("Audio saved to: {}", Paths.get(outputPath).toAbsolutePath());
                     logger.info("Total Base64 chunks: {}", base64Chunks.size());
                 } catch (IOException e) {

@@ -46,3 +46,4 @@ spring-ai-alibaba-multi-model-example/dashscope-multi-model/src/main/resources/m
 
 .bash_profilesource
 /spring-ai-alibaba-chat-example/dashscope-chat/src/main/java/com/alibaba/cloud/ai/example/chat/dashscope/network/.venv/
+/spring-ai-alibaba-audio-example/.omm/

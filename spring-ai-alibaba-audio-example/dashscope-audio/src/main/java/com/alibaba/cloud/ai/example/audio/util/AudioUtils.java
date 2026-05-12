@@ -28,6 +28,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
 
@@ -161,6 +162,60 @@ public class AudioUtils {
 
         logger.debug("Successfully merged audio chunks");
         return combinedAudio;
+    }
+
+    /**
+     * 将多个 Base64 编码的音频块合并后保存为 MP3 文件
+     * <p>适用于 Qwen3-TTS-Flash 流式返回的 Base64 MP3 数据块</p>
+     *
+     * @param base64Chunks Base64 编码的音频数据块列表（每个块独立可解码）
+     * @param outputPath 输出文件路径
+     * @throws IOException 解码或保存失败时抛出
+     */
+    public static void saveAudioFromMp3Chunks(List<String> base64Chunks, String outputPath) throws IOException {
+        if (base64Chunks == null || base64Chunks.isEmpty()) {
+            logger.warn("No audio chunks to save");
+            return;
+        }
+
+        logger.info("Decoding {} Base64 audio chunks", base64Chunks.size());
+
+        // 解码并合并每个 chunk（每个 chunk 独立解码，不做拼接后再解码）
+        List<byte[]> decodedChunks = new ArrayList<>();
+        for (String chunk : base64Chunks) {
+            if (chunk == null || chunk.isEmpty()) continue;
+            // 清理可能的空白字符（有些 API 返回带换行的 Base64）
+            String clean = chunk.trim();
+            if (!clean.isEmpty()) {
+                decodedChunks.add(Base64.getDecoder().decode(clean));
+            }
+        }
+
+        if (decodedChunks.isEmpty()) {
+            throw new IOException("No valid audio data after decoding");
+        }
+
+        // 计算总大小
+        int totalSize = decodedChunks.stream().mapToInt(b -> b.length).sum();
+        logger.info("Decoded audio chunks, total size: {} bytes", totalSize);
+
+        // 拼接所有音频块
+        byte[] combinedAudio = new byte[totalSize];
+        int offset = 0;
+        for (byte[] chunk : decodedChunks) {
+            System.arraycopy(chunk, 0, combinedAudio, offset, chunk.length);
+            offset += chunk.length;
+        }
+
+        // 保存为 MP3 文件
+        Path path = Paths.get(outputPath);
+        Path parentDir = path.getParent();
+        if (parentDir != null && !Files.exists(parentDir)) {
+            Files.createDirectories(parentDir);
+        }
+        Files.write(path, combinedAudio);
+
+        logger.info("MP3 audio saved to: {} (size: {} bytes)", path.toAbsolutePath(), totalSize);
     }
 
     /**

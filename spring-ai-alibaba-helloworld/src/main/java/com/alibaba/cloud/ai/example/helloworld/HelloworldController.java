@@ -55,6 +55,7 @@ public class HelloworldController {
                 .defaultOptions(
                         DashScopeChatOptions.builder()
                                 .topP(0.7)
+								.temperature(0.9)
                                 .build()
                 )
                 .build();
@@ -67,6 +68,13 @@ public class HelloworldController {
     public String simpleChat(@RequestParam(value = "query", defaultValue = "你好，很高兴认识你，能简单介绍一下自己吗？") String query) {
 		System.out.println(System.getenv("AI_DASHSCOPE_API_KEY"));
         return dashScopeChatClient.prompt(query).call().content();
+    }
+
+	@GetMapping("/simple/chat/template")
+	public String templateChat(@RequestParam(value = "query", defaultValue = "你好，很高兴认识你，能简单介绍一下自己吗？") String query) {
+		System.out.println(System.getenv("AI_DASHSCOPE_API_KEY"));
+		DashScopeChatOptions options = DashScopeChatOptions.builder().topP(0.7).temperature(0.1).build();
+        return dashScopeChatClient.prompt(query).options( options).call().content();
     }
 
     /**

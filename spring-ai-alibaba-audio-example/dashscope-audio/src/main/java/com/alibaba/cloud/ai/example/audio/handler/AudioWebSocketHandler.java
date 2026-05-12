@@ -2,15 +2,11 @@ package com.alibaba.cloud.ai.example.audio.handler;
 
 import com.alibaba.cloud.ai.dashscope.audio.transcription.DashScopeAudioTranscriptionModel;
 import com.alibaba.cloud.ai.dashscope.audio.transcription.DashScopeAudioTranscriptionOptions;
-import com.alibaba.cloud.ai.dashscope.audio.transcription.DashScopeTranscriptionResponse;
-import com.alibaba.cloud.ai.dashscope.metadata.audio.DashScopeAudioTranscriptionResponseMetadata;
+import com.alibaba.cloud.ai.dashscope.audio.transcription.RecognitionResult;
 import com.alibaba.cloud.ai.dashscope.spec.DashScopeModel;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.ai.audio.transcription.AudioTranscriptionResponse;
-import org.springframework.core.io.buffer.DataBuffer;
-import org.springframework.core.io.buffer.DefaultDataBufferFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.socket.BinaryMessage;
 import org.springframework.web.socket.CloseStatus;
@@ -36,7 +32,7 @@ public class AudioWebSocketHandler extends BinaryWebSocketHandler {
 
     private final DashScopeAudioTranscriptionModel transcriptionModel;
     private final ObjectMapper objectMapper;
-    private final Map<String, Sinks.Many<DataBuffer>> audioSinks = new ConcurrentHashMap<>();
+    private final Map<String, Sinks.Many<ByteBuffer>> audioSinks = new ConcurrentHashMap<>();
 
     public AudioWebSocketHandler(DashScopeAudioTranscriptionModel transcriptionModel) {
         this.transcriptionModel = transcriptionModel;
@@ -48,11 +44,11 @@ public class AudioWebSocketHandler extends BinaryWebSocketHandler {
         logger.info("WebSocket connection established: {}", session.getId());
 
         // 为每个连接创建一个 Sink
-        Sinks.Many<DataBuffer> sink = Sinks.many().multicast().onBackpressureBuffer();
+        Sinks.Many<ByteBuffer> sink = Sinks.many().multicast().onBackpressureBuffer();
         audioSinks.put(session.getId(), sink);
 
-        // 获取 Flux<DataBuffer>
-        Flux<DataBuffer> audioStream = sink.asFlux();
+        // 获取 Flux<ByteBuffer>
+        Flux<ByteBuffer> audioStream = sink.asFlux();
 
         // 配置转录选项
         DashScopeAudioTranscriptionOptions options = DashScopeAudioTranscriptionOptions.builder()
@@ -65,17 +61,15 @@ public class AudioWebSocketHandler extends BinaryWebSocketHandler {
                 .resources(null)
                 .build();
 
-        // 调用转录 API
-        Flux<AudioTranscriptionResponse> responses = transcriptionModel.stream(audioStream, options);
+        // 调用转录 API（使用正式版的 streamRecognition 方法）
+        Flux<RecognitionResult> responses = transcriptionModel.streamRecognition(audioStream, options);
 
         // 订阅结果，推回前端
         responses.subscribe(
-                response -> {
+                result -> {
                     try {
-                        DashScopeTranscriptionResponse r = (DashScopeTranscriptionResponse) response;
-                        DashScopeAudioTranscriptionResponseMetadata.Sentence sentence = r.getMetadata().getSentence();
-                        if (sentence != null && sentence.text() != null) {
-                            String text = sentence.text();
+                        String text = result.getText();
+                        if (text != null && !text.isEmpty()) {
                             logger.info("Transcription result for session {}: {}", session.getId(), text);
 
                             // 构建并发送 JSON 响应
@@ -100,13 +94,12 @@ public class AudioWebSocketHandler extends BinaryWebSocketHandler {
 
     @Override
     protected void handleBinaryMessage(WebSocketSession session, BinaryMessage message) throws Exception {
-        // 接收音频数据，包装为 DataBuffer，发送到 Sink
+        // 接收音频数据，发送到 Sink
         ByteBuffer buffer = message.getPayload();
-        DataBuffer dataBuffer = new DefaultDataBufferFactory(true).wrap(buffer);
 
-        Sinks.Many<DataBuffer> sink = audioSinks.get(session.getId());
+        Sinks.Many<ByteBuffer> sink = audioSinks.get(session.getId());
         if (sink != null) {
-            sink.tryEmitNext(dataBuffer);
+            sink.tryEmitNext(buffer);
         } else {
             logger.warn("No sink found for session {}", session.getId());
         }
@@ -117,7 +110,7 @@ public class AudioWebSocketHandler extends BinaryWebSocketHandler {
         logger.info("WebSocket connection closed: {}, status: {}", session.getId(), status);
 
         // 完成流并清理资源
-        Sinks.Many<DataBuffer> sink = audioSinks.remove(session.getId());
+        Sinks.Many<ByteBuffer> sink = audioSinks.remove(session.getId());
         if (sink != null) {
             sink.tryEmitComplete();
         }
@@ -129,7 +122,7 @@ public class AudioWebSocketHandler extends BinaryWebSocketHandler {
         sendError(session, "连接错误: " + exception.getMessage());
 
         // 清理资源
-        Sinks.Many<DataBuffer> sink = audioSinks.remove(session.getId());
+        Sinks.Many<ByteBuffer> sink = audioSinks.remove(session.getId());
         if (sink != null) {
             sink.tryEmitError(exception);
         }

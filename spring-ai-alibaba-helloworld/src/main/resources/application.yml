@@ -10,4 +10,4 @@ spring:
       api-key: ${AI_DASHSCOPE_API_KEY}
       chat:
         options:
-          model: qwen3-max-2026-01-23
+          model: glm-5
