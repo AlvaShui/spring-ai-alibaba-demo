@@ -19,6 +19,7 @@ package com.alibaba.cloud.ai.example.prompt.controller;
 import java.util.HashMap;
 import java.util.Map;
 
+import jakarta.servlet.http.HttpServletResponse;
 import reactor.core.publisher.Flux;
 
 import org.springframework.ai.chat.client.ChatClient;
@@ -57,7 +58,8 @@ public class StuffController {
 					value = "message",
 					required = false,
 					defaultValue = "Which athletes won the mixed doubles gold medal in curling at the 2022 Winter Olympics?'") String message,
-			@RequestParam(value = "stuffit", defaultValue = "false") boolean stuffit
+			@RequestParam(value = "stuffit", defaultValue = "false") boolean stuffit,
+			HttpServletResponse httpServletResponse
 	) {
 
 		PromptTemplate promptTemplate = new PromptTemplate(qaPromptResource);
@@ -72,7 +74,7 @@ public class StuffController {
 		else {
 			map.put("context", "");
 		}
-
+		httpServletResponse.setCharacterEncoding("UTF-8");
 		return chatClient.prompt(promptTemplate.create(map))
 				.stream().content();
 	}
