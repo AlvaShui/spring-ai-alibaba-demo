@@ -24,3 +24,5 @@ spring:
       api-key: ${AI_DASHSCOPE_API_KEY}
       chat:
         response-format: json
+        options:
+          model: glm-5.1

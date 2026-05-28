@@ -51,7 +51,7 @@ public class BeanController {
         this.chatModel = chatModel;
 
         this.converter = new BeanOutputConverter<>(
-                new ParameterizedTypeReference<BeanEntity>() {
+                new ParameterizedTypeReference<>() {
                 }
         );
         this.format = converter.getFormat();
@@ -62,7 +62,7 @@ public class BeanController {
 
     @GetMapping("/chat")
     public String simpleChat(@RequestParam(value = "query", defaultValue = "以影子为作者，写一篇200字左右的有关人工智能诗篇") String query) {
-        String result = chatClient.prompt(query)
+        String result = chatClient.prompt(query + "\n" + format)
                 .call().content();
 
         log.info("result: {}", result);

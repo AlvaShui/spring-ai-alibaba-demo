@@ -19,6 +19,7 @@ package com.alibaba.cloud.ai.example.outparser.controller;
 import com.alibaba.cloud.ai.dashscope.api.DashScopeResponseFormat;
 import com.alibaba.cloud.ai.dashscope.chat.DashScopeChatOptions;
 import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.client.ChatClientAttributes;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -48,13 +49,13 @@ public class JsonController {
 
     @GetMapping("/chat-format")
     public String simpleChatFormat(@RequestParam(value = "query", defaultValue = "请以JSON格式介绍你自己") String query) {
-        return chatClient.prompt(query)
-                .options(
-                        DashScopeChatOptions.builder()
-                                .withTopP(0.7)
-                                .withResponseFormat(responseFormat)
-                                .build()
-                )
+        return chatClient.prompt(query).advisors(advisorSpec -> advisorSpec.param(ChatClientAttributes.OUTPUT_FORMAT.getKey(), responseFormat))
+//                .options(
+//                        DashScopeChatOptions.builder()
+//                                .withTopP(0.7)
+//                                .withResponseFormat(responseFormat)
+//                                .build()
+//                )
                 .call().content();
     }
 }
