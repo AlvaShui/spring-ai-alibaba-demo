@@ -67,7 +67,7 @@ public class PromptController {
         // 使用 nacos 的 prompt tmpl 创建 prompt
         ConfigurablePromptTemplate template = promptTemplateFactory.create(
                 "author",
-                "please list the three most famous books by this {author}."
+                "请列出本作者 {author}最有名的三本书."
         );
         Prompt prompt = template.create(Map.of("author", authorName));
         logger.info("最终构建的 prompt 为：{}", prompt.getContents());

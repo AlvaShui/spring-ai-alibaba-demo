@@ -55,6 +55,7 @@ public class McpMultiConfigApplication {
 			testServiceDiscovery(mcpServiceDiscovery, "dashscope-chat");
 			testServiceDiscovery(mcpServiceDiscovery, "search-service");
 			testServiceDiscovery(mcpServiceDiscovery, "non-existent-service");
+			testServiceDiscovery(mcpServiceDiscovery, "webflux-mcp-server");
 
 			log.info("=== 演示完成 ===");
 		};

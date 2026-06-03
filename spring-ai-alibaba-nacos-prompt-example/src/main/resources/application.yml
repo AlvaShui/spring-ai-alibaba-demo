@@ -25,9 +25,15 @@ spring:
       - "optional:nacos:prompt-config.json"
   nacos:
     username: nacos
-    password: nacos
+    password: KieDFTG2k0
 
   ai:
+    dashscope:
+      api-key: ${AI_DASHSCOPE_API_KEY}
+      chat:
+        options:
+          model: glm-5.1
+
     # 开启 nacos 的 prompt tmpl 监听功能
     nacos:
       prompt:
